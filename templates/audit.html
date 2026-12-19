@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Audit log · Pathoz LIS{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">Accountability</p><h1>Audit log</h1><p class="muted">Recent laboratory system activity.</p></div></div>
+<section class="panel">
+  {% if logs %}
+  <div class="table-wrap"><table><thead><tr><th>Time</th><th>Action</th><th>Accession</th><th>Summary</th><th>Actor</th></tr></thead><tbody>
+  {% for log in logs %}<tr><td>{{ log.createdAt.strftime('%d %b %Y %H:%M') if log.createdAt else '' }}</td><td>{{ log.action }}</td><td>{{ log.accessionId }}</td><td>{{ log.summary }}</td><td>{{ log.actorName }}<small>{{ log.actorRole.replace('_', ' ') }}</small></td></tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}<p class="empty">No audit activity yet.</p>{% endif %}
+</section>
+{% endblock %}

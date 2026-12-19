@@ -1,0 +1,108 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    match /staffProfiles/{staffId} {
+      allow get: if request.auth != null && (request.auth.token.email_verified == true || request.auth.token.phone_number != null);
+      allow list: if request.auth != null && (request.auth.token.email_verified == true || request.auth.token.phone_number != null)
+        && resource.data.departmentId == 'PGICH_PATH_HEM';
+      allow create: if request.auth != null && (request.auth.token.email_verified == true || request.auth.token.phone_number != null)
+        && request.resource.data.departmentId == 'PGICH_PATH_HEM'
+        && request.resource.data.role in ['technician', 'junior_resident', 'senior_resident', 'consultant']
+        && ((request.auth.uid == staffId && request.resource.data.uid == staffId && request.resource.data.active == true)
+          || (request.auth.token.email_verified == true && request.auth.token.email == 'sdthegamer17@gmail.com')
+          || get(/databases/$(database)/documents/staffProfiles/$(request.auth.uid)).data.role in ['consultant', 'senior_resident', 'junior_resident', 'admin', 'pathologist']);
+      allow update: if request.auth != null && (request.auth.token.email_verified == true || request.auth.token.phone_number != null)
+        && request.resource.data.departmentId == resource.data.departmentId
+        && request.resource.data.role in ['technician', 'junior_resident', 'senior_resident', 'consultant']
+        && ((request.auth.uid == staffId
+            && request.resource.data.role == resource.data.role
+            && request.resource.data.active == resource.data.active)
+          || (request.auth.token.email_verified == true && request.auth.token.email == 'sdthegamer17@gmail.com')
+          || get(/databases/$(database)/documents/staffProfiles/$(request.auth.uid)).data.role in ['consultant', 'senior_resident', 'junior_resident', 'admin', 'pathologist']);
+      allow delete: if request.auth != null && (request.auth.token.email_verified == true || request.auth.token.phone_number != null)
+        && request.auth.uid != staffId
+        && ((request.auth.token.email_verified == true && request.auth.token.email == 'sdthegamer17@gmail.com')
+          || get(/databases/$(database)/documents/staffProfiles/$(request.auth.uid)).data.role in ['consultant', 'senior_resident', 'junior_resident', 'admin', 'pathologist']);
+
+      match /private/{docId} {
+        allow get, create, update: if docId == 'info'
+          && request.auth != null && (request.auth.token.email_verified == true || request.auth.token.phone_number != null)
+          && (request.auth.uid == staffId || (request.auth.token.email_verified == true && request.auth.token.email == 'sdthegamer17@gmail.com'));
+      }
+    }
+
+    match /patients/{patientId} {
+      allow read: if request.auth != null && (request.auth.token.email_verified == true || request.auth.token.phone_number != null)
+        && resource.data.departmentId == 'PGICH_PATH_HEM';
+      allow create: if request.auth != null && (request.auth.token.email_verified == true || request.auth.token.phone_number != null)
+        && request.resource.data.departmentId == 'PGICH_PATH_HEM'
+        && request.resource.data.createdByUid == request.auth.uid;
+      allow update: if request.auth != null && (request.auth.token.email_verified == true || request.auth.token.phone_number != null)
+        && request.resource.data.departmentId == resource.data.departmentId
+        && ((request.auth.token.email_verified == true && request.auth.token.email == 'sdthegamer17@gmail.com')
+          || get(/databases/$(database)/documents/staffProfiles/$(request.auth.uid)).data.role in ['consultant', 'senior_resident', 'junior_resident', 'admin', 'pathologist']);
+      allow delete: if request.auth != null && (request.auth.token.email_verified == true || request.auth.token.phone_number != null)
+        && ((request.auth.token.email_verified == true && request.auth.token.email == 'sdthegamer17@gmail.com')
+          || get(/databases/$(database)/documents/staffProfiles/$(request.auth.uid)).data.role in ['consultant', 'senior_resident', 'junior_resident', 'admin', 'pathologist']);
+    }
+
+    match /labOrders/{orderId} {
+      allow read: if request.auth != null && (request.auth.token.email_verified == true || request.auth.token.phone_number != null)
+        && resource.data.departmentId == 'PGICH_PATH_HEM';
+      allow create: if request.auth != null && (request.auth.token.email_verified == true || request.auth.token.phone_number != null)
+        && request.resource.data.departmentId == 'PGICH_PATH_HEM'
+        && request.resource.data.createdByUid == request.auth.uid
+        && (request.resource.data.serviceCategory != 'histopathology' || request.resource.data.status != 'verified')
+        && (request.resource.data.status in ['registered', 'collected']
+          || (request.auth.token.email_verified == true && request.auth.token.email == 'sdthegamer17@gmail.com')
+          || get(/databases/$(database)/documents/staffProfiles/$(request.auth.uid)).data.role in ['consultant', 'senior_resident', 'junior_resident', 'admin', 'pathologist']);
+      allow update: if request.auth != null && (request.auth.token.email_verified == true || request.auth.token.phone_number != null)
+        && request.resource.data.departmentId == resource.data.departmentId
+        && (
+          (resource.data.status in ['registered', 'collected']
+            && request.resource.data.status in ['collected', 'received', 'rejected']
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'collectedAt', 'receivedAt', 'rejectionReason', 'updatedAt']))
+          || (resource.data.status == 'verified'
+            && request.resource.data.status == 'verified'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['dispatchedAt', 'dispatchedByName', 'dispatchedTo', 'updatedAt']))
+          || (!(resource.data.serviceCategory == 'histopathology' || request.resource.data.serviceCategory == 'histopathology')
+            && ((request.auth.token.email_verified == true && request.auth.token.email == 'sdthegamer17@gmail.com')
+              || get(/databases/$(database)/documents/staffProfiles/$(request.auth.uid)).data.role in ['consultant', 'senior_resident', 'junior_resident', 'admin', 'pathologist']))
+          || ((resource.data.serviceCategory == 'histopathology' || request.resource.data.serviceCategory == 'histopathology')
+            && (
+              (get(/databases/$(database)/documents/staffProfiles/$(request.auth.uid)).data.role == 'consultant'
+                && (request.resource.data.status != 'verified'
+                  || (request.resource.data.verifiedByUid is string
+                    && request.resource.data.verifiedByUid.size() > 0
+                    && request.resource.data.secondVerifiedByUid is string
+                    && request.resource.data.secondVerifiedByUid.size() > 0
+                    && request.resource.data.secondVerifiedByUid != request.resource.data.verifiedByUid)))
+              || (request.resource.data.status != 'verified'
+                && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['verifiedByUid', 'verifiedByName', 'verifiedByDesignation', 'verifiedByRegNo', 'verifiedAt', 'secondVerifiedByUid', 'secondVerifiedByName', 'secondVerifiedByDesignation', 'secondVerifiedByRegNo', 'secondVerifiedAt'])
+                && ((request.auth.token.email_verified == true && request.auth.token.email == 'sdthegamer17@gmail.com')
+                  || get(/databases/$(database)/documents/staffProfiles/$(request.auth.uid)).data.role in ['consultant', 'senior_resident', 'junior_resident', 'admin', 'pathologist']))
+            ))
+        );
+      allow delete: if request.auth != null && (request.auth.token.email_verified == true || request.auth.token.phone_number != null)
+        && ((request.auth.token.email_verified == true && request.auth.token.email == 'sdthegamer17@gmail.com')
+          || get(/databases/$(database)/documents/staffProfiles/$(request.auth.uid)).data.role in ['consultant', 'senior_resident', 'junior_resident', 'admin', 'pathologist']);
+    }
+
+    match /auditLogs/{logId} {
+      allow read: if request.auth != null && (request.auth.token.email_verified == true || request.auth.token.phone_number != null)
+        && resource.data.departmentId == 'PGICH_PATH_HEM';
+      allow create: if request.auth != null && (request.auth.token.email_verified == true || request.auth.token.phone_number != null)
+        && request.resource.data.departmentId == 'PGICH_PATH_HEM'
+        && request.resource.data.actorUid == request.auth.uid;
+    }
+
+    match /test/connection {
+      allow get: if request.auth != null;
+    }
+  }
+}

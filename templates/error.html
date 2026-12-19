@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · Pathoz LIS{% endblock %}
+{% block content %}
+<section class="panel error-panel"><p class="eyebrow">Request could not be completed</p><h1>{{ title }}</h1><p>{{ message }}</p>{% if g.user %}<a class="button button-secondary" href="{{ url_for('dashboard') }}">Return to overview</a>{% else %}<a class="button button-secondary" href="{{ url_for('login') }}">Return to sign in</a>{% endif %}</section>
+{% endblock %}

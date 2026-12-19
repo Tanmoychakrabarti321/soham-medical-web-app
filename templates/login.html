@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Sign in · Pathoz LIS{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <p class="eyebrow">Laboratory information system</p>
+  <h1>Welcome back</h1>
+  <p class="muted">Sign in with your department account.</p>
+  <form method="post" action="{{ url_for('login', next=request.args.get('next', '')) }}" class="stack">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+    <label>Username<input name="username" autocomplete="username" required autofocus maxlength="80"></label>
+    <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+    <button class="button button-primary button-wide" type="submit">Sign in</button>
+  </form>
+  <p class="auth-footer">New staff member? <a href="{{ url_for('register') }}">Create a technician account</a></p>
+</section>
+{% endblock %}

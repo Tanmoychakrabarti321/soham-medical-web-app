@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Create account · Pathoz LIS{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <p class="eyebrow">Staff access</p>
+  <h1>Create an account</h1>
+  <p class="muted">New accounts start with technician access. A consultant can update your role.</p>
+  <form method="post" class="stack">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+    <label>Display name<input name="displayName" autocomplete="name" required maxlength="120"></label>
+    <label>Username<input name="username" autocomplete="username" required maxlength="80"></label>
+    <label>Password <span class="hint">12 characters minimum</span><input type="password" name="password" autocomplete="new-password" minlength="12" required></label>
+    <button class="button button-primary button-wide" type="submit">Create account</button>
+  </form>
+  <p class="auth-footer"><a href="{{ url_for('login') }}">Return to sign in</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,6 @@
+{
+  "summary": "Implementation plan to finish wiring the 4-service pathology upgrade (Hematology incl. BMA & BMB, Histopathology, Cytopathology, and Clinical Pathology) across Pathoz while preserving existing Firebase data, authentication, design tokens, and strict 4-role RBAC.",
+  "updatedAt": "2026-12-19T13:29:11.078303397Z",
+  "requestFeedback": true,
+  "userFacing": true
+}

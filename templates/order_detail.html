@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}{{ order.accessionId }} · Pathoz LIS{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="eyebrow">{{ order.serviceCategory.replace('_', ' ') }} · {{ order.priority|upper }}</p><h1>{{ order.accessionId }}</h1><p class="muted">{{ order.patientSnapshot.fullName }} · {{ order.patientSnapshot.uhid }} · {{ order.patientSnapshot.ward }}</p></div>
+  <span class="badge badge-large">{{ order.status.replace('_', ' ') }}</span>
+</div>
+<div class="detail-grid">
+  <section class="panel">
+    <div class="panel-heading"><div><h2>Order details</h2><p class="muted">Created {{ order.orderedAt.strftime('%d %b %Y %H:%M') if order.orderedAt else '' }}</p></div></div>
+    <dl class="details">
+      <dt>Patient age / sex</dt><dd>{{ order.patientSnapshot.ageValue }} {{ order.patientSnapshot.ageUnit }} · {{ order.patientSnapshot.sex }}</dd>
+      <dt>Panels</dt><dd>{{ order.requestedPanels|join(', ')|upper }}</dd>
+      <dt>Specimens</dt><dd>{{ order.specimenTypes|join(', ') }}</dd>
+      <dt>Clinical history</dt><dd>{{ order.clinicalHistory or '—' }}</dd>
+      <dt>Verification code</dt><dd>{{ order.verificationCode }}</dd>
+      <dt>Rejection reason</dt><dd>{{ order.rejectionReason or '—' }}</dd>
+      <dt>First sign-off</dt><dd>{{ order.verifiedByName or '—' }}</dd>
+      <dt>Second sign-off</dt><dd>{{ order.secondVerifiedByName or '—' }}</dd>
+      <dt>Dispatch recipient</dt><dd>{{ order.dispatchedTo or '—' }}</dd>
+    </dl>
+  </section>
+  <section class="panel">
+    <div class="panel-heading"><div><h2>Workflow</h2><p class="muted">Record the next permitted action.</p></div></div>
+    {% set allowed = ['collected', 'received', 'rejected'] if g.user.role == 'technician' else ['collected', 'received', 'grossing', 'staining', 'in_analysis', 'reporting', 'rejected'] %}
+    <form method="post" action="{{ url_for('order_status', order_id=order.id) }}" class="stack compact">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+      <label>Set status<select name="status">{% for status in allowed %}<option value="{{ status }}">{{ status.replace('_', ' ')|title }}</option>{% endfor %}</select></label>
+      <label>Rejection reason<input name="rejectionReason" maxlength="300"></label>
+      <button class="button button-secondary" type="submit">Update status</button>
+    </form>
+    {% if order.status == 'verified' %}
+    <form method="post" action="{{ url_for('order_dispatch', order_id=order.id) }}" class="stack compact section-break">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+      <label>Dispatch recipient<input name="dispatchedTo" value="{{ order.dispatchedTo or '' }}" maxlength="120" placeholder="Ward / Patient Attendant"></label>
+      <button class="button button-secondary" type="submit">Record dispatch</button>
+    </form>
+    {% endif %}
+  </section>
+</div>
+{% if g.user.role in full_access_roles and order.status not in ('verified', 'rejected') %}
+<section class="panel">
+  <div class="panel-heading"><div><h2>Report data</h2><p class="muted">Enter a JSON object using the selected service's result fields.</p></div></div>
+  <form method="post" action="{{ url_for('order_results', order_id=order.id) }}" class="stack">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+    <label>Results JSON<textarea name="results" rows="12" class="code-field" required>{{ order.results|tojson(indent=2) }}</textarea></label>
+    <label>Workflow metadata JSON<textarea name="workflowMeta" rows="5" class="code-field">{{ order.workflowMeta|tojson(indent=2) }}</textarea></label>
+    <label>Critical alert JSON<textarea name="criticalAlert" rows="5" class="code-field">{{ order.criticalAlert|tojson(indent=2) }}</textarea></label>
+    <label class="check"><input type="checkbox" name="submitForVerification"> Submit for verification</label>
+    <div><button class="button button-primary" type="submit">Save report data</button></div>
+  </form>
+  {% if order.status == 'pending_verification' %}
+  <form method="post" action="{{ url_for('order_verify', order_id=order.id) }}" class="section-break">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+    <button class="button button-primary" type="submit">Verify and release</button>
+    {% if order.serviceCategory == 'histopathology' %}<p class="hint">Histopathology requires two different consultant sign-offs.</p>{% endif %}
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+{% if logs %}
+<section class="panel"><div class="panel-heading"><h2>Order audit trail</h2></div>
+  <div class="table-wrap"><table><thead><tr><th>Time</th><th>Action</th><th>Summary</th><th>Actor</th></tr></thead><tbody>
+  {% for log in logs %}<tr><td>{{ log.createdAt.strftime('%d %b %Y %H:%M') if log.createdAt else '' }}</td><td>{{ log.action }}</td><td>{{ log.summary }}</td><td>{{ log.actorName }} · {{ log.actorRole }}</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endif %}
+{% endblock %}

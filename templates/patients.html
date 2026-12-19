@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Patients · Pathoz LIS{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">Registry</p><h1>Patients</h1><p class="muted">Search and register department patients.</p></div><a class="button button-primary" href="{{ url_for('patient_new') }}">Register patient</a></div>
+<section class="panel">
+  <form class="toolbar" method="get"><input name="q" value="{{ search }}" placeholder="Search name, UHID, or ward"><button class="button button-secondary">Search</button></form>
+  {% if patients %}
+  <div class="table-wrap"><table><thead><tr><th>UHID</th><th>Patient</th><th>Age / sex</th><th>Ward</th><th>Referring doctor</th><th>Phone</th></tr></thead><tbody>
+    {% for patient in patients %}
+    <tr><td>{{ patient.uhid }}</td><td>{{ patient.fullName }}</td><td>{{ patient.ageValue|int if patient.ageValue == patient.ageValue|int else patient.ageValue }} {{ patient.ageUnit }}<small>{{ patient.sex }}</small></td><td>{{ patient.ward or '—' }}</td><td>{{ patient.referringDoctor or '—' }}</td><td>{{ patient.contactPhone or '—' }}</td></tr>
+    {% endfor %}
+  </tbody></table></div>
+  {% else %}<p class="empty">No matching patients found.</p>{% endif %}
+</section>
+{% endblock %}

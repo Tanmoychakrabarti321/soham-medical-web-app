@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Staff administration · Pathoz LIS{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">Consultant access</p><h1>Staff accounts</h1><p class="muted">Manage roles and account access. New registrations begin as technicians.</p></div></div>
+<section class="panel">
+  {% if staff %}
+  <div class="table-wrap"><table><thead><tr><th>Name</th><th>Username</th><th>Designation</th><th>Role / active / save</th></tr></thead><tbody>
+  {% for member in staff %}
+  <tr>
+    <td>{{ member.displayName }}</td><td>{{ member.username or 'Managed profile' }}</td><td>{{ member.designation }}</td>
+    <td><form method="post" action="{{ url_for('staff_update', uid=member.uid) }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><div class="staff-controls">
+      <select name="role">{% for role in roles %}<option value="{{ role }}" {% if member.role == role %}selected{% endif %}>{{ role.replace('_', ' ')|title }}</option>{% endfor %}</select>
+      <label class="check"><input type="checkbox" name="active" {% if member.active %}checked{% endif %}> Active</label>
+      <button class="button button-secondary" type="submit">Update</button>
+    </div></form></td>
+  </tr>
+  {% endfor %}
+  </tbody></table></div>
+  {% else %}<p class="empty">No staff profiles found.</p>{% endif %}
+</section>
+{% endblock %}

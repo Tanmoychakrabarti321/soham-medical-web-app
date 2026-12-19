@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Orders · Pathoz LIS{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">Specimen tracking</p><h1>{{ page_title }}</h1><p class="muted">{{ page_subtitle }}</p></div>{% if page_title == 'Lab orders' %}<a class="button button-primary" href="{{ url_for('order_new') }}">Register order</a>{% endif %}</div>
+<section class="panel">
+  <form class="toolbar" method="get">
+    <input name="q" value="{{ search }}" placeholder="Search accession or patient ID">
+    <select name="status"><option value="">All statuses</option>{% for status in statuses %}<option value="{{ status }}" {% if status_filter == status %}selected{% endif %}>{{ status.replace('_', ' ')|title }}</option>{% endfor %}</select>
+    <button class="button button-secondary">Filter</button>
+  </form>
+  {% if orders %}
+  <div class="table-wrap"><table><thead><tr><th>Accession</th><th>Patient</th><th>Service / panels</th><th>Status</th><th>Priority</th><th>Specimens</th></tr></thead><tbody>
+    {% for order in orders %}
+    <tr><td><a href="{{ url_for('order_detail', order_id=order.id) }}">{{ order.accessionId }}</a></td><td>{{ order.patientSnapshot.fullName }}<small>{{ order.patientSnapshot.uhid }}</small></td><td>{{ order.serviceCategory.replace('_', ' ') }}<small>{{ order.requestedPanels|join(', ') }}</small></td><td><span class="badge">{{ order.status.replace('_', ' ') }}</span></td><td>{{ order.priority }}</td><td>{{ order.specimenTypes|join(', ') }}</td></tr>
+    {% endfor %}
+  </tbody></table></div>
+  {% else %}<p class="empty">No orders match your filters.</p>{% endif %}
+</section>
+{% endblock %}

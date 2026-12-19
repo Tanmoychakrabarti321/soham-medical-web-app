@@ -1,0 +1,211 @@
+{
+  "entities": {
+    "StaffProfile": {
+      "title": "StaffProfile",
+      "description": "Pathoz Department of Pathology individual staff member profile and 4-tier RBAC role assignment (non-PII).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "departmentId": { "type": "string", "enum": ["PGICH_PATH_HEM"] },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["technician", "junior_resident", "senior_resident", "consultant"] },
+        "designation": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "employeeId": { "type": "string", "maxLength": 48 },
+        "medicalRegNo": { "type": "string", "maxLength": 64 },
+        "unitSection": { "type": "string", "maxLength": 80 },
+        "shift": { "type": "string", "maxLength": 40 },
+        "contactExtension": { "type": "string", "maxLength": 32 },
+        "isManagedProfile": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "departmentId", "displayName", "role", "designation", "medicalRegNo", "active", "createdAt", "updatedAt"]
+    },
+    "StaffPrivateInfo": {
+      "title": "StaffPrivateInfo",
+      "description": "Isolated PII contact record for a staff member (email and/or phone number), accessible only by the owner or bootstrapped admin.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 200 },
+        "phoneNumber": { "type": "string", "maxLength": 32 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "updatedAt"]
+    },
+    "Patient": {
+      "title": "Patient",
+      "description": "Registered PGICH patient demographics across Hematology, Histopathology, Cytopathology, and Clinical Pathology.",
+      "type": "object",
+      "properties": {
+        "departmentId": { "type": "string", "enum": ["PGICH_PATH_HEM"] },
+        "uhid": { "type": "string", "minLength": 4, "maxLength": 40, "pattern": "^[A-Za-z0-9\\-/]+$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "ageValue": { "type": "number" },
+        "ageUnit": { "type": "string", "enum": ["days", "months", "years"] },
+        "ageGroup": {
+          "type": "string",
+          "enum": ["neonate", "infant", "child_1_6", "child_6_12", "adult_male", "adult_female"]
+        },
+        "sex": { "type": "string", "enum": ["Male", "Female", "Other"] },
+        "ward": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "referringDoctor": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "contactPhone": { "type": "string", "maxLength": 24 },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "departmentId",
+        "uhid",
+        "fullName",
+        "ageValue",
+        "ageUnit",
+        "ageGroup",
+        "sex",
+        "ward",
+        "referringDoctor",
+        "contactPhone",
+        "createdByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LabOrder": {
+      "title": "LabOrder",
+      "description": "Accessioned pathology order across Hematology (CBC, PBS, Coag, Special, Bone Marrow Aspirate, Bone Marrow Biopsy), Histopathology (with Grossing, Staining, IHC), Cytopathology (with Staining & Special Stains), and Clinical Pathology (Urine Routine Microscopy & fluids).",
+      "type": "object",
+      "properties": {
+        "departmentId": { "type": "string", "enum": ["PGICH_PATH_HEM"] },
+        "serviceCategory": {
+          "type": "string",
+          "enum": ["hematology", "histopathology", "cytopathology", "clinical_pathology"]
+        },
+        "accessionId": { "type": "string", "minLength": 4, "maxLength": 40, "pattern": "^[A-Za-z0-9\\-/]+$" },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientSnapshot": { "type": "object" },
+        "priority": { "type": "string", "enum": ["routine", "stat"] },
+        "requestedPanels": { "type": "array" },
+        "specimenTypes": { "type": "array" },
+        "status": {
+          "type": "string",
+          "enum": [
+            "registered",
+            "collected",
+            "received",
+            "grossing",
+            "staining",
+            "in_analysis",
+            "reporting",
+            "pending_verification",
+            "verified",
+            "rejected"
+          ]
+        },
+        "rejectionReason": { "type": "string", "maxLength": 300 },
+        "clinicalHistory": { "type": "string", "maxLength": 1000 },
+        "workflowMeta": { "type": "object" },
+        "results": { "type": "object" },
+        "criticalAlert": { "type": "object" },
+        "verificationCode": { "type": "string", "minLength": 6, "maxLength": 40, "pattern": "^[A-Za-z0-9\\-]+$" },
+        "verifiedByUid": { "type": "string", "maxLength": 128 },
+        "verifiedByName": { "type": "string", "maxLength": 120 },
+        "verifiedByDesignation": { "type": "string", "maxLength": 120 },
+        "verifiedByRegNo": { "type": "string", "maxLength": 64 },
+        "secondVerifiedByUid": { "type": "string", "maxLength": 128 },
+        "secondVerifiedByName": { "type": "string", "maxLength": 120 },
+        "secondVerifiedByDesignation": { "type": "string", "maxLength": 120 },
+        "secondVerifiedByRegNo": { "type": "string", "maxLength": 64 },
+        "dispatchedAt": { "type": "string", "format": "date-time" },
+        "dispatchedByName": { "type": "string", "maxLength": 120 },
+        "dispatchedTo": { "type": "string", "maxLength": 120 },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderedAt": { "type": "string", "format": "date-time" },
+        "collectedAt": { "type": "string", "format": "date-time" },
+        "receivedAt": { "type": "string", "format": "date-time" },
+        "grossedAt": { "type": "string", "format": "date-time" },
+        "stainedAt": { "type": "string", "format": "date-time" },
+        "completedAt": { "type": "string", "format": "date-time" },
+        "verifiedAt": { "type": "string", "format": "date-time" },
+        "secondVerifiedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "departmentId",
+        "accessionId",
+        "patientId",
+        "patientSnapshot",
+        "priority",
+        "requestedPanels",
+        "specimenTypes",
+        "status",
+        "rejectionReason",
+        "clinicalHistory",
+        "results",
+        "criticalAlert",
+        "verificationCode",
+        "verifiedByUid",
+        "verifiedByName",
+        "verifiedByDesignation",
+        "verifiedByRegNo",
+        "createdByUid",
+        "orderedAt",
+        "collectedAt",
+        "receivedAt",
+        "completedAt",
+        "verifiedAt",
+        "updatedAt"
+      ]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable append-only clinical audit trail for order status transitions, grossing, staining/IHC instructions, report dispatches, critical value call-backs, and report verifications.",
+      "type": "object",
+      "properties": {
+        "departmentId": { "type": "string", "enum": ["PGICH_PATH_HEM"] },
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "accessionId": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "action": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "actorRole": { "type": "string", "enum": ["technician", "junior_resident", "senior_resident", "consultant"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "departmentId",
+        "orderId",
+        "accessionId",
+        "action",
+        "summary",
+        "actorUid",
+        "actorName",
+        "actorRole",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/staffProfiles/{staffId}": {
+      "schema": { "$ref": "#/entities/StaffProfile" },
+      "description": "Active staff directory and 4-role individual profiles for Pathoz Pathology LIS."
+    },
+    "/staffProfiles/{staffId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/StaffPrivateInfo" },
+      "description": "Owner/Admin-only isolated staff PII (email address and phone number)."
+    },
+    "/patients/{patientId}": {
+      "schema": { "$ref": "#/entities/Patient" },
+      "description": "PGICH registered patients with pediatric/adult age bracket metadata."
+    },
+    "/labOrders/{orderId}": {
+      "schema": { "$ref": "#/entities/LabOrder" },
+      "description": "Accessioned multi-service pathology orders, workflow stage timestamps, results, digital sign-off, and report dispatch log."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable clinical audit log of lab workflow transitions."
+    }
+  }
+}

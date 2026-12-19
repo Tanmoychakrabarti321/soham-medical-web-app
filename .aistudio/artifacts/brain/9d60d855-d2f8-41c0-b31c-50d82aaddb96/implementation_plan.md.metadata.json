@@ -1,0 +1,6 @@
+{
+  "summary":  "Implementation plan for HemaLIS — PGICH Department of Pathology Hematology Laboratory Information System with patient management, pediatric/adult hematology panels, barcode & TAT tracking, Firebase Auth/Firestore RBAC persistence, and print-ready PGICH reports with barcodes and verification QR codes.",
+  "updatedAt":  "2026-12-12T17:13:47.938591311Z",
+  "requestFeedback":  true,
+  "userFacing":  true
+}

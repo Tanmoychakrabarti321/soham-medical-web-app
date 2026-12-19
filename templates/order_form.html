@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Register order · Pathoz LIS{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">Accessioning</p><h1>Register lab order</h1></div><a href="{{ url_for('orders_list') }}">Back to orders</a></div>
+<form method="post" class="panel form-panel">
+  <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+  {% if patients %}
+  <div class="form-grid">
+    <label class="span-2">Patient<select name="patientId" required><option value="">Choose patient</option>{% for patient in patients %}<option value="{{ patient.id }}">{{ patient.fullName }} · {{ patient.uhid }} · {{ patient.ward }}</option>{% endfor %}</select></label>
+    <label>Service<select name="serviceCategory" required>{% for service in services %}<option value="{{ service }}">{{ service.replace('_', ' ')|title }}</option>{% endfor %}</select></label>
+    <label>Priority<select name="priority" required><option value="routine">Routine</option><option value="stat">STAT</option></select></label>
+    <fieldset class="span-2"><legend>Requested panels</legend><div class="check-grid">{% for panel in panels %}<label class="check"><input type="checkbox" name="requestedPanels" value="{{ panel }}">{{ panel|upper }}</label>{% endfor %}</div></fieldset>
+    <label class="span-2">Clinical history<textarea name="clinicalHistory" rows="4" maxlength="1000"></textarea></label>
+    <label class="check span-2"><input type="checkbox" name="markCollectedNow"> Mark sample collected now</label>
+  </div>
+  <div class="form-actions"><button class="button button-primary" type="submit">Create order</button><a class="button button-quiet" href="{{ url_for('orders_list') }}">Cancel</a></div>
+  {% else %}
+  <p class="empty">Register a patient before creating an order.</p><a class="button button-primary" href="{{ url_for('patient_new') }}">Register patient</a>
+  {% endif %}
+</form>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Register patient · Pathoz LIS{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">Patient registry</p><h1>Register patient</h1></div><a href="{{ url_for('patients_list') }}">Back to patients</a></div>
+<form method="post" class="panel form-panel">
+  <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+  <div class="form-grid">
+    <label>Full name<input name="fullName" required maxlength="120"></label>
+    <label>UHID <span class="hint">Leave blank to generate</span><input name="uhid" maxlength="40"></label>
+    <label>Age<input type="number" name="ageValue" min="0" max="150" step="any" required></label>
+    <label>Age unit<select name="ageUnit" required><option value="years">Years</option><option value="months">Months</option><option value="days">Days</option></select></label>
+    <label>Sex<select name="sex" required><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option></select></label>
+    <label>Ward<input name="ward" maxlength="80"></label>
+    <label>Referring doctor<input name="referringDoctor" maxlength="120"></label>
+    <label>Contact phone<input name="contactPhone" maxlength="24" type="tel"></label>
+  </div>
+  <div class="form-actions"><button class="button button-primary" type="submit">Save patient</button><a class="button button-quiet" href="{{ url_for('patients_list') }}">Cancel</a></div>
+</form>
+{% endblock %}

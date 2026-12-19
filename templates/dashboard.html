@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Overview · Pathoz LIS{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="eyebrow">{{ department_id }}</p><h1>Overview</h1><p class="muted">Department of Pathology · Laboratory operations</p></div>
+  <a class="button button-primary" href="{{ url_for('order_new') }}">Register order</a>
+</div>
+<section class="stats">
+  <a class="stat-card" href="{{ url_for('patients_list') }}"><span>Registered patients</span><strong>{{ patient_count }}</strong></a>
+  <a class="stat-card" href="{{ url_for('orders_list') }}"><span>Recent orders</span><strong>{{ recent_orders|length }}</strong></a>
+  <a class="stat-card" href="{{ url_for('reports') }}"><span>Verified reports shown</span><strong>Open reports</strong></a>
+</section>
+<section class="panel">
+  <div class="panel-heading"><div><h2>Recent orders</h2><p class="muted">Latest department accessions</p></div><a href="{{ url_for('orders_list') }}">View all</a></div>
+  {% if recent_orders %}
+  <div class="table-wrap"><table><thead><tr><th>Accession</th><th>Patient</th><th>Service</th><th>Status</th><th>Priority</th></tr></thead><tbody>
+    {% for order in recent_orders %}
+    <tr><td><a href="{{ url_for('order_detail', order_id=order.id) }}">{{ order.accessionId }}</a></td><td>{{ order.patientSnapshot.fullName }}<small>{{ order.patientSnapshot.uhid }}</small></td><td>{{ order.serviceCategory.replace('_', ' ') }}</td><td><span class="badge">{{ order.status.replace('_', ' ') }}</span></td><td>{{ order.priority }}</td></tr>
+    {% endfor %}
+  </tbody></table></div>
+  {% else %}<p class="empty">No orders have been registered.</p>{% endif %}
+</section>
+{% if recent_audit %}
+<section class="panel">
+  <div class="panel-heading"><div><h2>Recent activity</h2><p class="muted">Latest audit events</p></div><a href="{{ url_for('audit') }}">Audit log</a></div>
+  <div class="table-wrap"><table><thead><tr><th>Action</th><th>Summary</th><th>Actor</th><th>Time</th></tr></thead><tbody>
+    {% for log in recent_audit %}<tr><td>{{ log.action }}</td><td>{{ log.summary }}</td><td>{{ log.actorName }}</td><td>{{ log.createdAt.strftime('%d %b %Y %H:%M') if log.createdAt else '' }}</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endif %}
+{% endblock %}

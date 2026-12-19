@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Reports archive · Pathoz LIS{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">Verified results</p><h1>Reports archive</h1><p class="muted">Released reports for this department.</p></div></div>
+<section class="panel">
+  {% if orders %}
+  <div class="table-wrap"><table><thead><tr><th>Accession</th><th>Patient</th><th>Service</th><th>Verified by</th><th>Verification code</th><th>Dispatch</th></tr></thead><tbody>
+  {% for order in orders %}
+    <tr><td><a href="{{ url_for('order_detail', order_id=order.id) }}">{{ order.accessionId }}</a></td><td>{{ order.patientSnapshot.fullName }}<small>{{ order.patientSnapshot.uhid }}</small></td><td>{{ order.serviceCategory.replace('_', ' ') }}</td><td>{{ order.verifiedByName }}{% if order.secondVerifiedByName %}<small>2nd: {{ order.secondVerifiedByName }}</small>{% endif %}</td><td>{{ order.verificationCode }}</td><td>{{ order.dispatchedTo or 'Not recorded' }}</td></tr>
+  {% endfor %}
+  </tbody></table></div>
+  {% else %}<p class="empty">No verified reports available.</p>{% endif %}
+</section>
+{% endblock %}
